@@ -425,11 +425,12 @@ body {
 }
 
 .case-input {
-  width: 110px;
+  width: 180px;
   text-align: center;
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 800;
-  padding: 10px;
+  text-transform: uppercase;
+  padding: 10px 12px;
   border: 2px solid #cbd5e1;
   border-radius: 10px;
   outline: none;
@@ -442,14 +443,16 @@ body {
 }
 
 .quick-cases {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
   margin-top: 20px;
 }
 
 .quick-case-btn {
-  padding: 10px 6px;
+  min-width: 140px;
+  padding: 10px 18px;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
   background: #f8fafc;
@@ -882,6 +885,5 @@ body {
 @media (max-width: 640px) {
   .desktop-bg { padding: 0; }
   .browser-window { border-radius: 0; min-height: 100vh; }
-  .quick-cases { grid-template-columns: repeat(4, 1fr); }
   .site-container { padding: 18px 14px 32px; }
 }

@@ -285,13 +285,17 @@ function render() {
 }
 
 /* ==========================================================================
-   Step 0: Portal de Inicio (Selector de caso 1-11)
+   Step 0: Portal de Inicio (Selector de caso)
    ========================================================================== */
 
 function renderHome() {
-  const quickBtns = Array.from({ length: 11 }, (_, i) => i + 1)
-    .map(n => `<button class="quick-case-btn" onclick="loadCase(${n})">Caso ${n}</button>`)
+  const caseKeys = Object.keys(CASES);
+  const quickBtns = caseKeys
+    .map(key => `<button class="quick-case-btn" onclick="loadCase('${key}')">Caso ${key}</button>`)
     .join("");
+  const tagLabel = caseKeys.length === 1
+    ? "1 Caso de Prueba Disponible"
+    : `${caseKeys.length} Casos Disponibles`;
 
   return `
     <div class="theme-portal">
@@ -303,24 +307,24 @@ function renderHome() {
             <p>Simulador guiado de planificación turística universitaria</p>
           </div>
         </div>
-        <span class="site-tag">11 Casos Disponibles</span>
+        <span class="site-tag">${tagLabel}</span>
       </div>
 
       <div class="site-container">
         <div class="card selector-box">
-          <h2>Introduce tu número de caso (1 al 11)</h2>
+          <h2>Introduce el código del caso (PRUEBA)</h2>
           <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">
-            Dependiendo del número asignado a tu grupo, el navegador cargará tu destino, viajeros, presupuesto y contratiempo final.
+            Caso de demostración para mostrar en clase cómo cargar el destino, viajeros, presupuesto y contratiempo final en el simulador.
           </p>
 
           <div class="selector-input-row">
-            <input type="number" id="caseNumberInput" class="case-input" min="1" max="11" placeholder="1-11" />
+            <input type="text" id="caseNumberInput" class="case-input" placeholder="PRUEBA" autocomplete="off" />
             <button class="btn btn-primary" id="btnLoadCase">Cargar Caso →</button>
           </div>
           <div class="error-msg" id="caseError"></div>
 
           <div style="margin-top: 18px; border-top: 1px solid #e2e8f0; padding-top: 16px;">
-            <p style="font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">O selecciona directamente tu caso:</p>
+            <p style="font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">O selecciona directamente el caso:</p>
             <div class="quick-cases">${quickBtns}</div>
           </div>
         </div>
@@ -335,12 +339,13 @@ function bindHomeEvents() {
   const err = document.getElementById("caseError");
 
   const submit = () => {
-    const val = parseInt(input.value, 10);
-    if (isNaN(val) || val < 1 || val > 11) {
-      err.textContent = "Por favor, introduce un número válido entre 1 y 11.";
+    const raw = input.value.trim();
+    const matchedKey = Object.keys(CASES).find(k => k.toUpperCase() === raw.toUpperCase());
+    if (!matchedKey) {
+      err.textContent = `Por favor, introduce un código válido (${Object.keys(CASES).join(", ")}).`;
       return;
     }
-    loadCase(val);
+    loadCase(matchedKey);
   };
 
   btn.addEventListener("click", submit);
@@ -349,10 +354,11 @@ function bindHomeEvents() {
   });
 }
 
-function loadCase(num) {
+function loadCase(caseKey) {
+  if (!CASES[caseKey]) return;
   state = createInitialState();
-  state.caseId = num;
-  CASES[num].activities.forEach(a => {
+  state.caseId = caseKey;
+  CASES[caseKey].activities.forEach(a => {
     state.selectedActivities[a.city] = [];
   });
   goToStep(1);
@@ -1306,8 +1312,8 @@ function renderResults() {
         </div>
 
         <div class="actions-footer">
-          <button class="btn btn-outline" onclick="loadCase(${c.id})">↻ Repetir Caso ${c.id}</button>
-          <button class="btn btn-primary" onclick="goToHome()">Elegir otro caso (1–11)</button>
+          <button class="btn btn-outline" onclick="loadCase('${c.id}')">↻ Repetir Caso ${c.id}</button>
+          <button class="btn btn-primary" onclick="goToHome()">Volver al inicio</button>
         </div>
       </div>
     </div>
